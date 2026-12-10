@@ -123,7 +123,7 @@ const ALL = [0, 1, 2, 3, 4, 5, 6];
 const [DOM, SEG, TER, QUA, QUI, SEX, SAB] = ALL;
 
 /**
- * Semana-modelo da Bea (ajustável): presencial seg/ter/sex (sai 7h40, volta ~20h30),
+ * Semana-modelo da Bea (ajustável): presencial seg/ter/sex (sai 7h40, chega em casa às 20h),
  * home office qua/qui (7h30–17h), academia 5x, estudo qua/qui/dom, cabelo 3x, unhas no sábado.
  */
 export const ROUTINE_TEMPLATE: TemplateItem[] = [
@@ -133,7 +133,7 @@ export const ROUTINE_TEMPLATE: TemplateItem[] = [
   { key: 'sair-trabalho', name: 'Sair para o trabalho', emoji: '🚪', category: 'trabalho', days: [SEG, TER, SEX], time: '07:40', durationMin: 10, alarm: true, group: 'Trabalho', priority: 10 },
   { key: 'fechar-expediente', name: 'Fechar o expediente', emoji: '💻', category: 'trabalho', days: [QUA, QUI], time: '17:00', durationMin: 15, alarm: true, description: 'Salvar o trabalho e se preparar para a academia.', group: 'Trabalho', priority: 8 },
   { key: 'academia-casa', name: 'Academia', emoji: '🏋️', category: 'saude', days: [QUA, QUI, SAB], time: '17:30', durationMin: 60, alarm: true, description: 'Baixo impacto: respeite o limite do tornozelo.', group: 'Academia', priority: 10 },
-  { key: 'academia-curta', name: 'Academia (depois do trabalho)', emoji: '🏋️', category: 'saude', days: [SEG, SEX], time: '18:45', durationMin: 45, alarm: true, description: 'Treino mais curto nos dias presenciais. Baixo impacto: respeite o limite do tornozelo.', group: 'Academia', priority: 10 },
+  { key: 'academia-curta', name: 'Academia (noite, treino curto)', emoji: '🏋️', category: 'saude', days: [SEG, SEX], time: '20:15', durationMin: 45, alarm: true, description: 'Treino mais curto nos dias presenciais. Baixo impacto: respeite o limite do tornozelo.', group: 'Academia', priority: 10 },
   { key: 'estudar-semana', name: 'Estudar', emoji: '📚', category: 'estudos', days: [QUA, QUI], time: '19:30', durationMin: 90, alarm: true, group: 'Estudo', priority: 9 },
   { key: 'estudar-domingo', name: 'Estudar', emoji: '📚', category: 'estudos', days: [DOM], time: '10:00', durationMin: 120, alarm: true, group: 'Estudo', priority: 9 },
   { key: 'unhas', name: 'Fazer as unhas', emoji: '💅', category: 'autocuidado', days: [SAB], time: '09:00', durationMin: 60, alarm: true, group: 'Autocuidado', priority: 7 },
