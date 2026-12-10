@@ -88,7 +88,7 @@ export function TimerScreen({ state }: { state: AppState }) {
           <button className="btn danger" onClick={resetTimer}>Cancelar</button>
         </div>
       )}
-      {t.status !== 'idle' && t.habitId && <p className="hint" style={{ textAlign: 'center', marginTop: 10 }}>Foco em: {habitName(t.habitId)}</p>}
+      {t.status !== 'idle' && (t.label || t.habitId) && <p className="hint" style={{ textAlign: 'center', marginTop: 10 }}>Foco em: {t.label ?? habitName(t.habitId)}</p>}
 
       <div className="section-title">Hoje: {todayMin} min em {todaySessions.length} sessão(ões)</div>
       {todaySessions.slice(0, 8).map((s) => (

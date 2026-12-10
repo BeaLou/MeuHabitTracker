@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { addAmount, addExamples, cycleDay, toggleTask } from '../actions';
-import { WEEKDAY_SHORT, addDays, dayNumber, fromKey, startOfWeek, todayKey, formatLong } from '../core/dates';
+import { WEEKDAY_SHORT, addDays, dayNumber, fromKey, minutesToTime, startOfWeek, timeToMinutes, todayKey, formatLong } from '../core/dates';
 import { amountOf } from '../core/goals';
 import { PERIODS, cellStatus, doneInWeek, isDue, periodOf } from '../core/habits';
 import type { AppState } from '../core/types';
 import { ChallengeCard } from '../components/ChallengeCard';
 import { latestProgress, percentOf } from '../core/progress';
 import { Icon } from '../components/Icon';
+import { NowCard } from '../components/NowCard';
 import { listDayEvents, type DayEvent } from '../google/sync';
 
 interface Props {
@@ -17,9 +18,10 @@ interface Props {
   onOpenChallenge: () => void;
   onOpenBooks: () => void;
   onNewExpense: () => void;
+  onRoutine: () => void;
 }
 
-export function TodayScreen({ state, onOpenHabit, onEditTask, onNewHabit, onOpenChallenge, onOpenBooks, onNewExpense }: Props) {
+export function TodayScreen({ state, onOpenHabit, onEditTask, onNewHabit, onOpenChallenge, onOpenBooks, onNewExpense, onRoutine }: Props) {
   const today = todayKey();
   const [selected, setSelected] = useState(today);
   const [cat, setCat] = useState<string>('all');
@@ -70,6 +72,7 @@ export function TodayScreen({ state, onOpenHabit, onEditTask, onNewHabit, onOpen
 
   return (
     <div>
+      {selected === today && <NowCard state={state} onRoutine={onRoutine} />}
       <div className="day-card">
         <div className="top">
           <b>{dueToday.length ? `${doneToday} de ${dueToday.length} hábitos de hoje` : 'Nenhum hábito para hoje'}</b>
@@ -128,7 +131,8 @@ export function TodayScreen({ state, onOpenHabit, onEditTask, onNewHabit, onOpen
               <div className="sub">
                 {h.goal && <span>{amountOf(h, selected)} de {h.goal.target} {h.goal.unit}</span>}
                 {h.weeklyTimes && <span>{doneInWeek(h, selected)} de {h.weeklyTimes} na semana</span>}
-                {h.time && <span><Icon name="timer" /> {h.time}</span>}
+                {h.time && <span><Icon name="timer" /> {h.time}–{minutesToTime(timeToMinutes(h.time) + h.durationMin)}</span>}
+                {h.alarm && h.time && <span aria-label="Com alarme">🔔</span>}
                 {h.gcal && <span aria-label="Na agenda"><Icon name="calendar" /></span>}
               </div>
             </button>
@@ -160,6 +164,8 @@ export function TodayScreen({ state, onOpenHabit, onEditTask, onNewHabit, onOpen
               <div className="title">{t.title}</div>
               <div className="sub">
                 <span className="tag" style={{ color: c?.color }}>Tarefa</span>
+                {t.dueTime && <span><Icon name="timer" /> {t.dueTime}</span>}
+                {t.alarm && t.dueTime && <span aria-label="Com alarme">🔔</span>}
                 {overdue && <span style={{ color: 'var(--red)' }}>atrasada</span>}
               </div>
             </button>

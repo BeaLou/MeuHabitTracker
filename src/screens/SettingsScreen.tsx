@@ -196,6 +196,17 @@ export function SettingsScreen({ state, onBack }: { state: AppState; onBack: () 
           {perm === 'granted' ? 'Notificações ativadas ✓' : perm === 'denied' ? 'Notificações bloqueadas no navegador' : 'Ativar notificações'}
         </button>
 
+        <details className="tips">
+          <summary>🔔 Alarme alto com o app fechado (Android/Samsung)</summary>
+          <ol>
+            <li>Nos hábitos com 🔔, deixe ligado <b>Sincronizar com o Google Agenda</b> (a folha “Minha semana” já oferece isso). Assim o Calendário avisa na hora exata, mesmo com o Ritmo fechado.</li>
+            <li>No Android: <b>Configurações → Apps → Calendário (Samsung ou Google) → Notificações</b>, abra <b>Lembretes de eventos</b> e escolha importância <b>Urgente</b> (som e pop-up), um toque forte e, se quiser, <b>Ignorar Não perturbe</b>.</li>
+            <li><b>Configurações → Apps → Chrome (ou Ritmo) → Bateria</b>: marque <b>Sem restrições</b> para o aviso do app aberto não ser cortado.</li>
+            <li>Com o Ritmo aberto, o alarme toca em loop até você tocar em Começar, Já fiz ou Adiar. O volume de mídia do celular precisa estar alto.</li>
+          </ol>
+          <p className="hint">Os nomes dos menus variam um pouco entre versões do Android.</p>
+        </details>
+
         <div className="section-title">Dados</div>
         <div className="btns">
           <button className="btn ghost" onClick={download}>Exportar backup (JSON)</button>

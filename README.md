@@ -88,3 +88,12 @@ public/       manifest, service worker e ícones
 - Backend (ex.: .NET + PostgreSQL) para push de verdade e sync em tempo real.
 - Gravar a conclusão do dia na agenda (ex.: marcar a ocorrência).
 - Hábitos com meta numérica (ex.: 2 L de água) e widgets.
+
+
+## Rotina, alarmes e timer
+
+- **Blocos**: hábitos (e tarefas com data) com **horário e duração** viram blocos do dia. A tela Hoje mostra **Agora / Próximo** com contagem regressiva, o timer em andamento e o que ficou atrasado.
+- **Alarme barulhento** (🔔 no hábito ou na tarefa): na hora, abre um aviso em tela cheia com som em loop e vibração, até você tocar em **Começar** (inicia o timer com a duração do bloco), **Já fiz**, **Adiar 10 min** ou **Dispensar**. Ao fim do timer o alarme toca de novo, e timers longos avisam 5 min antes.
+- **App fechado**: um site instalado não consegue tocar alarme com o app fechado. Por isso, os blocos com 🔔 também podem ir para o Google Agenda (lembrete na hora exata); veja as dicas de Android/Samsung em Mais → Ajustes → Notificações.
+- **Minha semana**: modelo de rotina (acordar, trabalho, academia, estudo, autocuidado, Bela, banho, dormir) para adicionar de uma vez e ajustar. Está em `src/core/routine.ts`.
+- **Sincronização**: o selo no topo mostra Sincronizado / Pendente / Offline / Reconectar. Sincroniza 2 s depois de editar, a cada 30 s, ao voltar para o app, ao voltar a internet e ao sair do app.

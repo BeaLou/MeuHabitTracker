@@ -362,3 +362,52 @@ img.big-cover { padding: 0; background: var(--line); }
 .week-grid i.l4 { background: var(--accent); }
 .day-card .note { color: var(--muted); font-size: 12px; }
 .week-review .icon-btn:disabled { opacity: 0.3; }
+
+/* ---------- rotina: Agora / Próximo ---------- */
+.now { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); display: grid; gap: 8px; }
+.now.current { border-color: var(--accent); background: linear-gradient(160deg, var(--accent-soft), var(--surface) 70%); }
+.now.running { border-color: var(--accent); }
+.now small { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.now h2 { font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.2; }
+.now .hint { margin: 0; }
+.now .meter { margin-top: 2px; }
+.now .btns { margin-top: 4px; }
+.now .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.now .big-time { font-family: var(--serif); font-size: 52px; line-height: 1; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.now .late { font-size: 13px; color: var(--amber); margin: 2px 0 0; }
+.now.done h2 { font-size: 20px; }
+
+.routine-entry { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--surface); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; }
+.routine-entry .main { flex: 1; min-width: 0; display: grid; }
+.routine-entry small { color: var(--muted); }
+.routine-item { display: flex; align-items: center; gap: 12px; padding: 8px 2px; }
+.routine-item .main { flex: 1; min-width: 0; display: grid; }
+.routine-item small { color: var(--muted); }
+.routine-item input:disabled + .main { opacity: 0.5; }
+
+/* ---------- selo de sincronização ---------- */
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 99px; background: var(--surface); color: var(--muted); }
+.sync-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.sync-badge.busy i { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+.sync-badge.warn i { background: var(--amber); }
+.sync-badge.bad { color: var(--red); }
+.sync-badge.bad i { background: var(--red); }
+@keyframes pulse { 50% { opacity: 0.25; } }
+
+/* ---------- alarme em tela cheia ---------- */
+.alarm { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(20, 8, 14, 0.94); animation: ring-bg 1.6s ease-in-out infinite; }
+.alarm-card { width: 100%; max-width: 420px; display: grid; gap: 10px; text-align: center; justify-items: center; }
+.alarm-emoji { font-size: 76px; line-height: 1; animation: shake 1.6s ease-in-out infinite; }
+.alarm-card small { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.alarm-card h2 { font-family: var(--serif); font-size: 34px; font-weight: 500; line-height: 1.15; }
+.alarm-card p { color: var(--muted); font-size: 17px; }
+.alarm-card .btns { width: 100%; margin-top: 14px; }
+.btn.big { padding: 18px; font-size: 18px; }
+@keyframes shake { 0%, 60%, 100% { transform: rotate(0); } 10% { transform: rotate(-12deg); } 20% { transform: rotate(12deg); } 30% { transform: rotate(-10deg); } 40% { transform: rotate(10deg); } 50% { transform: rotate(-6deg); } }
+@keyframes ring-bg { 50% { background: rgba(60, 18, 36, 0.96); } }
+@media (prefers-reduced-motion: reduce) { .alarm, .alarm-emoji, .sync-badge.busy i { animation: none; } }
+
+.tips { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; margin-top: 12px; }
+.tips summary { cursor: pointer; font-weight: 700; }
+.tips ol { margin: 10px 0 6px; padding-left: 20px; display: grid; gap: 8px; color: var(--muted); }
+.tips b { color: var(--text); }

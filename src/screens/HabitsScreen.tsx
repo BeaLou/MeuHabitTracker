@@ -12,9 +12,10 @@ interface Props {
   onOpenHabit: (id: string, tab: 'calendar' | 'stats' | 'edit') => void;
   onNewHabit: () => void;
   onOpenChallenge: () => void;
+  onRoutine: () => void;
 }
 
-export function HabitsScreen({ state, onOpenHabit, onNewHabit, onOpenChallenge }: Props) {
+export function HabitsScreen({ state, onOpenHabit, onNewHabit, onOpenChallenge, onRoutine }: Props) {
   const today = todayKey();
   const [cat, setCat] = useState('all');
   const [showArchived, setShowArchived] = useState(false);
@@ -27,6 +28,11 @@ export function HabitsScreen({ state, onOpenHabit, onNewHabit, onOpenChallenge }
   return (
     <div>
       <ChallengeCard habits={state.habits} onOpen={onOpenChallenge} />
+      <button className="routine-entry" onClick={onRoutine}>
+        <span aria-hidden="true">🗓️</span>
+        <span className="main"><b>Montar minha semana</b><small>Modelo de rotina com horários e alarmes</small></span>
+        <Icon name="next" />
+      </button>
       <div className="chips">
         <button className={`chip${cat === 'all' ? ' on' : ''}`} onClick={() => setCat('all')}>Tudo</button>
         {state.categories.map((c) => (

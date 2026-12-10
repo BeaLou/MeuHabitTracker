@@ -93,3 +93,15 @@ test('eventToAgenda: com horário, cancelado e vínculo', () => {
   assert.deepEqual([t.allDay, t.start, t.end, t.startDate, t.endDate, t.linkedHabitId], [false, '09:00', '10:00', '2026-11-09', '2026-11-09', 'h1']);
   assert.equal(eventToAgenda({ id: 'd', status: 'cancelled', start: { date: '2026-11-05' } }), null);
 });
+
+import { remindersFor } from './mapping';
+
+test('remindersFor: alarme barulhento também avisa na hora na agenda, sem duplicar', () => {
+  assert.deepEqual(remindersFor(makeHabit({ reminderMinutes: null })), { useDefault: true });
+  assert.deepEqual(remindersFor(makeHabit({ reminderMinutes: 10 })), { useDefault: false, overrides: [{ method: 'popup', minutes: 10 }] });
+  assert.deepEqual(remindersFor(makeHabit({ reminderMinutes: null, alarm: true })), { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] });
+  assert.deepEqual(remindersFor(makeHabit({ reminderMinutes: 0, alarm: true })), { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] });
+  assert.deepEqual(remindersFor(makeHabit({ reminderMinutes: 15, alarm: true })), {
+    useDefault: false, overrides: [{ method: 'popup', minutes: 15 }, { method: 'popup', minutes: 0 }],
+  });
+});
