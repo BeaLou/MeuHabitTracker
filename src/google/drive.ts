@@ -1,5 +1,6 @@
+import { useSyncExternalStore } from 'react';
 import { setGoogleState } from '../actions';
-import { canonical, mergeStates, shareable } from '../core/merge';
+import { canonical, mergeStates, shareSignature, shareable } from '../core/merge';
 import type { AppState } from '../core/types';
 import { store } from '../store';
 import { gfetch, gjson } from './http';
@@ -72,13 +73,53 @@ const normalize = (d: Partial<AppState>) =>
     tombstones: d.tombstones ?? {},
   });
 
+/* ---------------- estado da sincronização (para o selo no topo) ---------------- */
+
+export interface DriveStatus {
+  phase: 'idle' | 'syncing' | 'error';
+  error: string | null;
+  /** Assinatura dos dados na última sincronização bem-sucedida; se mudou, há alterações pendentes. */
+  syncedSig: string | null;
+}
+
+let status: DriveStatus = { phase: 'idle', error: null, syncedSig: null };
+const listeners = new Set<() => void>();
+const setStatus = (patch: Partial<DriveStatus>) => {
+  status = { ...status, ...patch };
+  listeners.forEach((l) => l());
+};
+
+export const driveStatus = {
+  get: () => status,
+  subscribe(l: () => void) {
+    listeners.add(l);
+    return () => {
+      listeners.delete(l);
+    };
+  },
+};
+
+export const useDriveStatus = (): DriveStatus => useSyncExternalStore(driveStatus.subscribe, driveStatus.get);
+
 let running: Promise<DriveReport> | null = null;
 
 /** Baixa o arquivo do Drive, junta com os dados locais e envia de volta se algo mudou. */
 export function driveSyncNow(): Promise<DriveReport> {
-  running ??= doSync().finally(() => {
-    running = null;
-  });
+  if (!running) {
+    setStatus({ phase: 'syncing' });
+    running = doSync()
+      .then((r) => {
+        setStatus({ phase: 'idle', error: null, syncedSig: shareSignature(store.get()) });
+        return r;
+      })
+      .catch((e: unknown) => {
+        setStatus({ phase: 'error', error: e instanceof Error ? e.message : 'Falha ao sincronizar' });
+        throw e;
+      })
+      .finally(() => {
+        running = null;
+      });
+  }
   return running;
 }
 

@@ -3,6 +3,7 @@ import { todayKey, toKey, type DateKey } from './core/dates';
 import { createInitialState, exampleHabits, makeHabit, makeTask, newId } from './core/defaults';
 import { applyStatus, tapGoal } from './core/goals';
 import { nextStatus } from './core/habits';
+import { AUTOCARE_CATEGORY, templateToHabit, type TemplateItem } from './core/routine';
 import type { BookInfo } from './core/books';
 import { importFromPo, type PoRecord } from './core/poroshape';
 import { percentOf } from './core/progress';
@@ -206,12 +207,40 @@ export function removeCategory(id: string): boolean {
   return true;
 }
 
+/* ---------- rotina (semana-modelo) ---------- */
+
+/**
+ * Cria os hábitos de uma lista do modelo de rotina. Cria a categoria Autocuidado se precisar
+ * e pula o que já existe (mesmo nome e mesmo horário). Devolve quantos entraram e quantos já existiam.
+ */
+export function addRoutine(items: TemplateItem[], opts: { calendar?: boolean } = {}): { added: number; skipped: number } {
+  let cats = store.get().categories;
+  const findCare = () => cats.find((c) => c.id === AUTOCARE_CATEGORY.id || c.name.trim().toLowerCase() === 'autocuidado');
+  if (items.some((i) => i.category === AUTOCARE_CATEGORY.id) && !findCare()) {
+    addCategory({ name: AUTOCARE_CATEGORY.name, emoji: AUTOCARE_CATEGORY.emoji, color: AUTOCARE_CATEGORY.color });
+    cats = store.get().categories;
+  }
+  const catId = (pref: string) => (pref === AUTOCARE_CATEGORY.id ? findCare()?.id : cats.find((c) => c.id === pref)?.id) ?? cats[0].id;
+  const today = todayKey();
+  const have = store.get().habits.filter((h) => !h.archived);
+  let added = 0;
+  let skipped = 0;
+  for (const item of items) {
+    const exists = have.some((h) => h.name.trim().toLowerCase() === item.name.trim().toLowerCase() && h.time === item.time);
+    if (exists) { skipped++; continue; }
+    // com a agenda ligada, os blocos com alarme também viram eventos: é o que toca com o app fechado
+    addHabit({ ...templateToHabit(item, catId(item.category), today), syncToCalendar: !!opts.calendar && item.alarm });
+    added++;
+  }
+  return { added, skipped };
+}
+
 /* ---------- timer de foco ---------- */
 
-export function startTimer(totalSec: number, habitId: string | null, markDoneOnFinish: boolean) {
+export function startTimer(totalSec: number, habitId: string | null, markDoneOnFinish: boolean, label: string | null = null) {
   store.update((s) => ({
     ...s,
-    timer: { status: 'running', totalSec, endsAt: Date.now() + totalSec * 1000, remainingSec: null, habitId, markDoneOnFinish },
+    timer: { status: 'running', totalSec, endsAt: Date.now() + totalSec * 1000, remainingSec: null, habitId, markDoneOnFinish, label },
   }));
 }
 

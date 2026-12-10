@@ -44,6 +44,8 @@ export interface Habit {
   /** "HH:mm" — necessário para sincronizar com a agenda. */
   time: string | null;
   durationMin: number;
+  /** Alarme barulhento (som em loop + vibração) na hora do hábito, com botões Começar / Adiar / Já fiz. */
+  alarm?: boolean;
   /** Minutos antes do horário para lembrar (agenda e notificação). null = sem lembrete. */
   reminderMinutes: number | null;
   syncToCalendar: boolean;
@@ -65,6 +67,10 @@ export interface Task {
   title: string;
   categoryId: string;
   dueDate: DateKey | null;
+  /** "HH:mm" — só vale com data; vira um bloco na rotina do dia. */
+  dueTime?: string | null;
+  durationMin?: number;
+  alarm?: boolean;
   priority: number;
   done: boolean;
   doneAt: number | null;
@@ -148,6 +154,8 @@ export interface TimerState {
   remainingSec: number | null;
   habitId: string | null;
   markDoneOnFinish: boolean;
+  /** Nome do que está sendo feito (hábito, tarefa ou bloco), para avisar no fim. */
+  label?: string | null;
 }
 
 export interface GoogleSettings {

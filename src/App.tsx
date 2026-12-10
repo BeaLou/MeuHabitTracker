@@ -1,13 +1,16 @@
 import { useCallback, useState } from 'react';
 import { formatLong, todayKey } from './core/dates';
 import { addExpense, addHabit, addTask, removeExpense, removeTask, updateExpense, updateTask } from './actions';
+import { AlarmOverlay } from './components/AlarmOverlay';
+import { RoutineSheet } from './components/RoutineSheet';
+import { SyncBadge } from './components/SyncBadge';
 import { ExpenseForm } from './components/ExpenseForm';
 import { HabitForm } from './components/HabitForm';
 import { Icon, type IconName } from './components/Icon';
 import { ChallengeScreen } from './screens/ChallengeScreen';
 import { Sheet } from './components/Sheet';
 import { TaskForm } from './components/TaskForm';
-import { useAutoDriveSync, useAutoSync, usePorOShape, useReminders, useTimerWatcher, useTokenRenewal } from './hooks';
+import { useAlarms, useAutoDriveSync, useAutoSync, usePorOShape, useReminders, useTimerWatcher, useTokenRenewal } from './hooks';
 import { AgendaScreen } from './screens/AgendaScreen';
 import { HabitDetail, type DetailTab } from './screens/HabitDetail';
 import { BooksScreen } from './screens/BooksScreen';
@@ -38,12 +41,13 @@ const MORE: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'timer', label: 'Timer', icon: 'timer' },
 ];
 
-type SheetKind = null | 'chooser' | 'habit' | 'task' | 'expense';
+type SheetKind = null | 'chooser' | 'habit' | 'task' | 'expense' | 'routine';
 
 export default function App() {
   const state = useAppState();
   useTimerWatcher();
   useReminders();
+  useAlarms();
   useTokenRenewal();
   useAutoSync();
   useAutoDriveSync();
@@ -74,17 +78,18 @@ export default function App() {
           {tab === 'today' && <small>{formatLong(todayKey())}</small>}
           <h1>{title}</h1>
         </div>
+        <SyncBadge state={state} />
       </div>
 
       <main className="screen">
         {tab === 'today' && (
-          <TodayScreen state={state} onOpenHabit={(id) => setDetail({ id, tab: 'calendar' })} onEditTask={setEditTask} onNewHabit={() => setSheet('habit')} onOpenChallenge={() => setChallenge(true)} onOpenBooks={() => setTab('books')} onNewExpense={() => setSheet('expense')} />
+          <TodayScreen state={state} onOpenHabit={(id) => setDetail({ id, tab: 'calendar' })} onEditTask={setEditTask} onNewHabit={() => setSheet('habit')} onOpenChallenge={() => setChallenge(true)} onOpenBooks={() => setTab('books')} onNewExpense={() => setSheet('expense')} onRoutine={() => setSheet('routine')} />
         )}
         {tab === 'agenda' && (
           <AgendaScreen state={state} onOpenHabit={(id) => setDetail({ id, tab: 'calendar' })} onEditTask={setEditTask} />
         )}
         {tab === 'habits' && (
-          <HabitsScreen state={state} onOpenHabit={(id, t) => setDetail({ id, tab: t })} onNewHabit={() => setSheet('habit')} onOpenChallenge={() => setChallenge(true)} />
+          <HabitsScreen state={state} onOpenHabit={(id, t) => setDetail({ id, tab: t })} onNewHabit={() => setSheet('habit')} onOpenChallenge={() => setChallenge(true)} onRoutine={() => setSheet('routine')} />
         )}
         {tab === 'tasks' && <TasksScreen state={state} onEditTask={setEditTask} />}
         {tab === 'timer' && <TimerScreen state={state} />}
@@ -131,6 +136,7 @@ export default function App() {
           <div className="btns">
             <button className="btn" onClick={() => setSheet('habit')}>Novo hábito</button>
             <button className="btn ghost" onClick={() => setSheet('task')}>Nova tarefa</button>
+            <button className="btn ghost" onClick={() => setSheet('routine')}>Montar minha semana</button>
           </div>
         </Sheet>
       )}
@@ -143,6 +149,11 @@ export default function App() {
             onCancel={() => setSheet(null)}
             onSubmit={(d) => { addHabit(d); setSheet(null); }}
           />
+        </Sheet>
+      )}
+      {sheet === 'routine' && (
+        <Sheet title="Minha semana" onClose={() => setSheet(null)}>
+          <RoutineSheet habits={state.habits} googleConnected={state.google.connected} onClose={() => setSheet(null)} />
         </Sheet>
       )}
       {(sheet === 'expense' || expense) && (
@@ -173,6 +184,7 @@ export default function App() {
           />
         </Sheet>
       )}
+      <AlarmOverlay />
     </div>
   );
 }

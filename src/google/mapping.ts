@@ -20,10 +20,12 @@ function localDateTime(date: DateKey, time: string, addMinutes = 0): string {
   return `${toKey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
 }
 
-function remindersFor(h: Habit): GEvent['reminders'] {
-  return h.reminderMinutes == null
+export function remindersFor(h: Habit): GEvent['reminders'] {
+  // com alarme barulhento, a agenda também avisa na hora exata: é o que toca com o app fechado
+  const minutes = [h.reminderMinutes, h.alarm ? 0 : null].filter((m, i, all): m is number => m != null && all.indexOf(m) === i);
+  return minutes.length === 0
     ? { useDefault: true }
-    : { useDefault: false, overrides: [{ method: 'popup', minutes: h.reminderMinutes }] };
+    : { useDefault: false, overrides: minutes.map((m) => ({ method: 'popup' as const, minutes: m })) };
 }
 
 /** Corpo para criar o evento recorrente de um hábito novo na agenda. */

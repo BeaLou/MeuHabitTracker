@@ -9,7 +9,7 @@ import { googleConfigured } from '../google/auth';
 export type HabitDraft = Pick<
   Habit,
   | 'name' | 'description' | 'emoji' | 'categoryId' | 'priority' | 'frequency' | 'startDate' | 'targetDate'
-  | 'weeklyTimes' | 'goal' | 'link' | 'time' | 'durationMin' | 'reminderMinutes' | 'syncToCalendar'
+  | 'weeklyTimes' | 'goal' | 'link' | 'time' | 'durationMin' | 'alarm' | 'reminderMinutes' | 'syncToCalendar'
 >;
 
 export function draftFrom(h?: Habit, categoryId?: string): HabitDraft {
@@ -27,6 +27,7 @@ export function draftFrom(h?: Habit, categoryId?: string): HabitDraft {
     targetDate: h?.targetDate ?? null,
     time: h?.time ?? null,
     durationMin: h?.durationMin ?? 30,
+    alarm: h?.alarm ?? false,
     reminderMinutes: h?.reminderMinutes ?? null,
     syncToCalendar: h?.syncToCalendar ?? false,
   };
@@ -90,7 +91,7 @@ export function HabitForm({ initial, categories, googleConnected, submitLabel, o
         const goal = d.goal && d.goal.target > 0
           ? { target: d.goal.target, unit: d.goal.unit.trim(), step: Math.min(d.goal.target, Math.max(1, d.goal.step)) }
           : undefined;
-        onSubmit({ ...d, goal, name: d.name.trim(), syncToCalendar: d.syncToCalendar && !!d.time && !weekly });
+        onSubmit({ ...d, goal, name: d.name.trim(), alarm: !!d.alarm && !!d.time, syncToCalendar: d.syncToCalendar && !!d.time && !weekly });
       }}
     >
       <div className="field">
@@ -180,6 +181,14 @@ export function HabitForm({ initial, categories, googleConnected, submitLabel, o
           <label htmlFor="h-dur">Duração (min)</label>
           <input id="h-dur" type="number" min={5} step={5} value={d.durationMin} onChange={(e) => set('durationMin', Math.max(5, Number(e.target.value) || 30))} />
         </div>
+      </div>
+
+      <div className="field">
+        <label className="inline" htmlFor="h-alarm" style={{ textTransform: 'none', letterSpacing: 0, fontSize: 15, color: 'var(--text)' }}>
+          <input id="h-alarm" type="checkbox" checked={!!d.alarm && !!d.time} disabled={!d.time} onChange={(e) => set('alarm', e.target.checked)} />
+          🔔 Alarme barulhento na hora
+        </label>
+        <span className="hint">Som em loop e vibração com o app aberto, até você tocar em Começar, Já fiz ou Adiar. Com o app fechado, quem avisa é o Google Agenda (veja as dicas em Mais → Ajustes).</span>
       </div>
 
       <div className="field">
