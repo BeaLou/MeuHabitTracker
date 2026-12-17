@@ -9,6 +9,7 @@ import { shareSignature } from './core/merge';
 import type { AppState } from './core/types';
 import { googleConfigured, renewTokenSilently, tokenMsLeft } from './google/auth';
 import { driveSyncNow } from './google/drive';
+import { isNative } from './native/platform';
 import { syncNow } from './google/sync';
 import { notify } from './notify';
 import { store, useAppState } from './store';
@@ -73,13 +74,22 @@ export function useTimerWatcher() {
           id: `end:${endsAt}`, kind: 'end', blockKind: 'timer', refId: t.habitId, title: label,
           emoji: habit?.emoji ?? '⏱️', time: nowTimeKey(), durationMin: Math.round(t.totalSec / 60),
         });
-        if (document.hidden) void notify('Tempo acabou ⏱️', habit && t.markDoneOnFinish ? `${label}: marcado como feito.` : label, { loud: true, tag: `end:${endsAt}` });
+        if (document.hidden && !isNative()) void notify('Tempo acabou ⏱️', habit && t.markDoneOnFinish ? `${label}: marcado como feito.` : label, { loud: true, tag: `end:${endsAt}` });
       } else if (t.totalSec >= 15 * 60 && left <= 5 * 60_000 && warnedFor !== t.endsAt) {
         warnedFor = t.endsAt;
         void notify('Faltam 5 minutos', label, { tag: `warn:${t.endsAt}` });
       }
     }, 500);
     return () => clearInterval(id);
+  }, []);
+}
+
+/** No APK: liga o login nativo e os alarmes do Android uma vez, ao abrir o app. */
+export function useNativeApp() {
+  useEffect(() => {
+    if (!isNative()) return;
+    void import('./google/nativeAuth').then((m) => m.initNativeAuth()).catch((e) => console.warn('[ritmo] login nativo', e));
+    void import('./native/scheduler').then((m) => m.initNativeAlarms()).catch((e) => console.warn('[ritmo] alarmes nativos', e));
   }, []);
 }
 
@@ -111,7 +121,7 @@ export function useAlarms() {
       const nowMin = timeToMinutes(nowTimeKey());
       for (const info of takeDueSnoozes()) {
         alarms.raise(info);
-        if (document.hidden) void notify(`${info.emoji} ${info.title}`, 'Adiado: hora de começar', { loud: true, tag: info.id });
+        if (document.hidden && !isNative()) void notify(`${info.emoji} ${info.title}`, 'Adiado: hora de começar', { loud: true, tag: info.id });
       }
       const fired = readAlarmFired();
       const due = alarmsDue(dayBlocks(today, today, s.habits, s.tasks), today, nowMin, fired);
@@ -129,7 +139,7 @@ export function useAlarms() {
           time: b.time, durationMin: b.durationMin,
         };
         alarms.raise(info);
-        if (document.hidden) void notify(`${b.emoji} ${b.title}`, `Agora (${b.time}) · ${b.durationMin} min`, { loud: true, tag: info.id });
+        if (document.hidden && !isNative()) void notify(`${b.emoji} ${b.title}`, `Agora (${b.time}) · ${b.durationMin} min`, { loud: true, tag: info.id });
       }
     };
     tick();

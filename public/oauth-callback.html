@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Voltando para o Ritmo…</title>
+    <style>
+      body { font-family: system-ui, sans-serif; background: #1a0b12; color: #fbeff4; display: grid; place-items: center; min-height: 100vh; margin: 0; text-align: center; padding: 24px; }
+      a { color: #f38fb7; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>Voltando para o Ritmo…</p>
+      <p><a id="open" href="#">Toque aqui se o app não abrir sozinho</a></p>
+    </main>
+    <script>
+      // O Google devolve ?code=…&state=… para esta página; ela só repassa para o link do app (APK).
+      var link = 'com.bealou.ritmo://oauth' + location.search;
+      document.getElementById('open').href = link;
+      location.replace(link);
+    </script>
+  </body>
+</html>

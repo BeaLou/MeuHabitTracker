@@ -1,0 +1,9 @@
+{
+  "appId": "com.bealou.ritmo",
+  "appName": "Ritmo",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_ritmo" }
+  }
+}

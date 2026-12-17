@@ -1,0 +1,65 @@
+name: Gerar APK (Android)
+
+# Rode manualmente: aba Actions > "Gerar APK (Android)" > Run workflow.
+# O APK fica na página Releases (tag apk-latest) e também como artefato do job.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Instalar dependências
+        run: npm ci || npm install
+      - run: npm test
+      - name: Compilar o app web
+        run: npm run build
+        env:
+          # ID do cliente: Settings > Secrets and variables > Actions > Variables
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          # Segredo do cliente (fica dentro do APK; uso pessoal): aba Secrets
+          VITE_GOOGLE_CLIENT_SECRET: ${{ secrets.VITE_GOOGLE_CLIENT_SECRET }}
+      - name: Criar o projeto Android
+        run: |
+          npx cap add android
+          node native/android/setup.mjs
+          npx cap sync android
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+      - name: Assinatura fixa (permite atualizar o app por cima)
+        run: |
+          mkdir -p ~/.android
+          cp native/android/debug.keystore ~/.android/debug.keystore
+      - name: Compilar o APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Renomear
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Ritmo.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ritmo-apk
+          path: Ritmo.apk
+      - name: Publicar em Releases (apk-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-latest --cleanup-tag --yes || true
+          gh release create apk-latest Ritmo.apk --title "Ritmo (APK)" --prerelease \
+            --notes "APK de teste gerado em $(date -u +'%d/%m/%Y %H:%M') UTC (build ${{ github.run_number }}). Baixe Ritmo.apk no celular e instale."
