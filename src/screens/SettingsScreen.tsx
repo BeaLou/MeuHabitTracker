@@ -9,6 +9,7 @@ import { clearToken, disconnectGoogle, getAccessToken, googleConfigured } from '
 import { CategoriesScreen } from './CategoriesScreen';
 import { driveSyncNow } from '../google/drive';
 import { adoptCandidate, listImportCandidates, syncNow, type ImportCandidate } from '../google/sync';
+import { isNative } from '../native/platform';
 import { askNotificationPermission, notificationsSupported } from '../notify';
 
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -71,6 +72,28 @@ function ImportSheet({ state, onClose }: { state: AppState; onClose: () => void 
         </div>
       ))}
     </Sheet>
+  );
+}
+
+/** Só no APK: testar o alarme do Android e liberar "Alarmes e lembretes". */
+function NativeAlarmBox({ onMessage }: { onMessage: (m: string) => void }) {
+  const [exact, setExact] = useState<boolean | null>(null);
+  useEffect(() => {
+    void import('../native/scheduler').then((m) => m.exactAlarmAllowed()).then(setExact);
+  }, []);
+  const test = async () => {
+    const m = await import('../native/scheduler');
+    onMessage((await m.scheduleTestAlarm(10)) ? 'Alarme de teste em 10 segundos. Bloqueie a tela ou feche o app para testar de verdade.' : 'Permita as notificações do Ritmo nas configurações do Android.');
+  };
+  return (
+    <div className="btns" style={{ marginTop: 12 }}>
+      <button className="btn ghost" onClick={() => void test()}>🔔 Testar alarme (em 10 s)</button>
+      {exact === false && (
+        <button className="btn ghost" onClick={() => void import('../native/scheduler').then((m) => m.openExactAlarmSettings())}>
+          ⏰ Permitir “Alarmes e lembretes”
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -195,6 +218,8 @@ export function SettingsScreen({ state, onBack }: { state: AppState; onBack: () 
         >
           {perm === 'granted' ? 'Notificações ativadas ✓' : perm === 'denied' ? 'Notificações bloqueadas no navegador' : 'Ativar notificações'}
         </button>
+
+        {isNative() && <NativeAlarmBox onMessage={setMessage} />}
 
         <details className="tips">
           <summary>🔔 Alarme alto com o app fechado (Android/Samsung)</summary>

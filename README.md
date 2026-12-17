@@ -97,3 +97,29 @@ public/       manifest, service worker e ícones
 - **App fechado**: um site instalado não consegue tocar alarme com o app fechado. Por isso, os blocos com 🔔 também podem ir para o Google Agenda (lembrete na hora exata); veja as dicas de Android/Samsung em Mais → Ajustes → Notificações.
 - **Minha semana**: modelo de rotina (acordar, trabalho, academia, estudo, autocuidado, Bela, banho, dormir) para adicionar de uma vez e ajustar. Está em `src/core/routine.ts`.
 - **Sincronização**: o selo no topo mostra Sincronizado / Pendente / Offline / Reconectar. Sincroniza 2 s depois de editar, a cada 30 s, ao voltar para o app, ao voltar a internet e ao sair do app.
+
+## App Android (APK)
+
+O Ritmo também vira um app instalável (Capacitor), com **alarmes de verdade**: o Android dispara o aviso na hora exata com o app fechado (som em loop, vibração e tela cheia ao abrir).
+
+### Como gerar o APK
+Ninguém precisa instalar Android Studio: o GitHub compila.
+
+1. Google Cloud → **APIs e serviços → Credenciais** → cliente OAuth **“Ritmo”** (tipo Web):
+   - em **URIs de redirecionamento autorizados**, adicione `https://bealou.github.io/MeuHabitTracker/oauth-callback.html`;
+   - copie o **Código secreto do cliente** (Client secret).
+2. GitHub → **Settings → Secrets and variables → Actions → Secrets → New repository secret**: nome `VITE_GOOGLE_CLIENT_SECRET`, valor = o segredo do passo anterior. (A variável `VITE_GOOGLE_CLIENT_ID` já existe.)
+3. Google Cloud → **Tela de permissão OAuth → Público**: troque de *Testando* para **Em produção**. Em *Testando* o Google derruba o login a cada 7 dias; em produção ele dura semanas (o Google mostrará “app não verificado” uma vez: Avançado → Acessar).
+4. GitHub → aba **Actions → “Gerar APK (Android)” → Run workflow**. Em ~6–10 min o arquivo `Ritmo.apk` aparece em **Releases → Ritmo (APK)** (tag `apk-latest`).
+5. No celular, baixe o `Ritmo.apk` e instale (o Android pede para permitir “instalar apps desconhecidos” para o navegador). Para atualizar, rode o workflow de novo e instale por cima: a assinatura é fixa, os dados são mantidos.
+
+### No celular
+- Abra **Mais → Ajustes → Testar alarme (em 10 s)**, bloqueie a tela e confira se toca. Se aparecer **Permitir “Alarmes e lembretes”**, toque e ative.
+- Samsung: **Configurações → Apps → Ritmo → Bateria → Sem restrições**; em **Notificações**, deixe “Alarmes da rotina” como Urgente.
+- Conecte o Google em Ajustes: o login abre no navegador do celular e volta para o app.
+
+### Como funciona
+- `src/google/nativeAuth.ts`: login OAuth com PKCE no navegador + *refresh token*, então o acesso se renova sozinho (sem o limite de 1 h da versão web).
+- `src/core/nativeAlarms.ts` + `src/native/scheduler.ts`: calculam os alarmes dos próximos 7 dias e agendam no Android; tudo é reagendado ao editar, ao abrir o app e quando ele volta ao primeiro plano.
+- `native/android/`: ícones, som do alarme, assinatura fixa de debug e o script que ajusta o projeto gerado. A pasta `android/` é criada no CI e não vai para o git.
+- Desenvolvimento local: `npm install`, `npm run build`, `npx cap add android`, `node native/android/setup.mjs`, `npx cap sync android` e abrir em `android/` no Android Studio.

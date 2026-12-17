@@ -1,13 +1,15 @@
 /**
  * Login com Google Identity Services (token client, 100% no navegador, sem backend).
+ * No APK o login é outro (veja nativeAuth.ts): navegador do celular + refresh token, sem o limite de 1 hora.
  * Escopos mínimos: eventos da agenda e a pasta privada do app no Drive. O Google limita o token a ~1 h (sem backend não há como estender); o app renova sozinho em segundo plano e guarda o token neste aparelho.
  */
 
-// calendar.events: hábitos <-> eventos. drive.appdata: pasta privada do app no Drive (sync entre aparelhos).
-const SCOPE = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/drive.appdata';
-const SESSION_KEY = 'ritmo:gtoken';
+import { GOOGLE_CLIENT_ID } from './config';
+import { isNative } from '../native/platform';
+import { hasRefreshToken, nativeLogin, refreshAccessToken, revokeRefreshToken } from './nativeAuth';
+import { SCOPE, readToken, saveToken, saveRefresh } from './tokens';
 
-export const GOOGLE_CLIENT_ID: string = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? '';
+export { GOOGLE_CLIENT_ID };
 export const googleConfigured = GOOGLE_CLIENT_ID.length > 0;
 
 interface TokenResponse {
@@ -58,31 +60,6 @@ function loadScript(): Promise<void> {
   return scriptPromise;
 }
 
-interface StoredToken {
-  value: string;
-  expiresAt: number;
-}
-
-function readToken(): StoredToken | null {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const t = JSON.parse(raw) as StoredToken;
-    return t.expiresAt - 60_000 > Date.now() ? t : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveToken(t: StoredToken | null) {
-  try {
-    if (t) localStorage.setItem(SESSION_KEY, JSON.stringify(t));
-    else localStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* ignora */
-  }
-}
-
 let client: TokenClient | null = null;
 /** Depois de uma renovação silenciosa que falhou, para de tentar até o usuário reconectar com um clique. */
 let needsReconnect = false;
@@ -99,6 +76,7 @@ export function tokenMsLeft(): number {
  */
 export async function renewTokenSilently(): Promise<boolean> {
   if (!googleConfigured || needsReconnect) return false;
+  if (isNative()) return refreshAccessToken();
   try {
     await loadScript();
     const api = gis();
@@ -129,6 +107,16 @@ export async function getAccessToken(interactive = false): Promise<string> {
   if (!googleConfigured) throw new Error('Defina VITE_GOOGLE_CLIENT_ID para usar o Google Agenda (veja o README).');
   const cached = readToken();
   if (cached) return cached.value;
+
+  if (isNative()) {
+    if (await refreshAccessToken()) return readToken()!.value;
+    if (!interactive) throw new Error('Sessão do Google expirada: toque em Sincronizar para reconectar.');
+    await nativeLogin();
+    needsReconnect = false;
+    const fresh = readToken();
+    if (!fresh) throw new Error('Falha no login do Google.');
+    return fresh.value;
+  }
 
   // Sem clique do usuário nunca abrimos popup: tenta renovar em silêncio e, se não der, pede para reconectar.
   if (!interactive) {
@@ -167,9 +155,17 @@ export function clearToken() {
   saveToken(null);
 }
 
+/** No APK: já existe login guardado (com refresh token)? */
+export const hasNativeLogin = (): boolean => isNative() && hasRefreshToken();
+
 export async function disconnectGoogle(): Promise<void> {
   const t = readToken();
   saveToken(null);
+  if (isNative()) {
+    await revokeRefreshToken();
+    return;
+  }
+  saveRefresh(null);
   const api = gis();
   if (t && api) api.accounts.oauth2.revoke(t.value);
 }

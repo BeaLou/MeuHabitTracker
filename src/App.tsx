@@ -10,7 +10,7 @@ import { Icon, type IconName } from './components/Icon';
 import { ChallengeScreen } from './screens/ChallengeScreen';
 import { Sheet } from './components/Sheet';
 import { TaskForm } from './components/TaskForm';
-import { useAlarms, useAutoDriveSync, useAutoSync, usePorOShape, useReminders, useTimerWatcher, useTokenRenewal } from './hooks';
+import { useAlarms, useNativeApp, useAutoDriveSync, useAutoSync, usePorOShape, useReminders, useTimerWatcher, useTokenRenewal } from './hooks';
 import { AgendaScreen } from './screens/AgendaScreen';
 import { HabitDetail, type DetailTab } from './screens/HabitDetail';
 import { BooksScreen } from './screens/BooksScreen';
@@ -48,6 +48,7 @@ export default function App() {
   useTimerWatcher();
   useReminders();
   useAlarms();
+  useNativeApp();
   useTokenRenewal();
   useAutoSync();
   useAutoDriveSync();
